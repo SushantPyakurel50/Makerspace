@@ -23,3 +23,8 @@ staticfiles/
 
 # Editors / OS
 .vscode/
+# Node / Next.js frontend
+node_modules/
+.next/
+out/
+.turbo/
