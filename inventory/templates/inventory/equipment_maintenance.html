@@ -7,20 +7,31 @@
       <div class="eyebrow">Query · Equipment → MaintenanceRecord</div>
       <h2>{{ equipment.name }} Maintenance History</h2>
     </div>
-    <a class="btn secondary" href="{% url 'equipment_list' %}">Back to Equipment</a>
+    <div class="actions-row">
+      <a class="btn small" href="{% url 'maintenance_new' %}?equipment={{ equipment.equipment_id }}">+ Log Issue</a>
+      <a class="btn small secondary" href="{% url 'equipment_list' %}">← Back to Equipment</a>
+    </div>
   </div>
   {% if records %}
-  <table>
-    <tr><th>Reported</th><th>Description</th><th>Resolved</th><th>Cost</th></tr>
-    {% for r in records %}
-    <tr>
-      <td>{{ r.reported_date }}</td>
-      <td>{{ r.description }}</td>
-      <td>{{ r.resolved_date|default:"Open" }}</td>
-      <td>{{ r.cost|default:"—" }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Reported</th><th>Description</th><th>Resolved</th><th>Cost</th></tr>
+      {% for r in records %}
+      <tr>
+        <td class="mono">{{ r.reported_date|date:"M d, Y H:i" }}</td>
+        <td>{{ r.description }}</td>
+        <td>
+          {% if r.resolved_date %}
+          <span class="badge available">{{ r.resolved_date|date:"M d, Y" }}</span>
+          {% else %}
+          <span class="badge maintenance">Open</span>
+          {% endif %}
+        </td>
+        <td class="mono">{% if r.cost %}${{ r.cost }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
   {% else %}
   <p class="empty">No maintenance history for this item.</p>
   {% endif %}

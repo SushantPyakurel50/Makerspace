@@ -1,0 +1,268 @@
+{% extends "inventory/base.html" %}
+{% block title %}Forge AI Hub{% endblock %}
+{% block extra_css %}
+<style>
+  .ai-hub-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 20px;
+    align-items: stretch;
+    min-height: calc(100vh - 200px);
+  }
+  .ai-hub-sidebar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .ai-hub-chat {
+    background: var(--card);
+    border: 1px solid rgba(229, 9, 20, 0.28);
+    border-radius: var(--radius-lg);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    min-height: 580px;
+    max-height: calc(100vh - 170px);
+    box-shadow: var(--shadow);
+  }
+  .hub-chat-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #101010;
+  }
+  #hub-messages {
+    flex: 1; padding: 22px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  #hub-suggestions {
+    display: flex; flex-wrap: wrap; gap: 7px; padding: 0 22px 12px;
+  }
+  .hub-composer {
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.24);
+  }
+  .prompt-list { display: flex; flex-direction: column; gap: 7px; }
+  .prompt-btn {
+    width: 100%; text-align: left;
+    background: rgba(255,255,255,.035); border: 1px solid var(--line);
+    color: var(--text); padding: 9px 12px; border-radius: 9px;
+    font: 400 13px/1.35 var(--sans); cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .prompt-btn:hover { border-color: var(--acc); background: var(--acc-soft); }
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-stat {
+    background: rgba(255,255,255,.03); border: 1px solid var(--line);
+    border-radius: 9px; padding: 10px 12px;
+  }
+  .mini-stat strong { display: block; font-size: 20px; color: var(--acc); line-height: 1.1; }
+  .mini-stat span { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--mute); }
+  .engine-box {
+    background: var(--acc-soft); border: 1px solid rgba(229,9,20,.35);
+    border-radius: 8px; padding: 12px; font-size: 12.5px; color: var(--text-soft);
+  }
+  .engine-box strong { color: #FF9EA4; display: block; margin-bottom: 4px; }
+  .engine-box code { color: var(--text); background: rgba(255,255,255,.08); padding: 1px 4px; border-radius: 4px; font-family: var(--mono); font-size: 11px; }
+  @media (max-width: 960px) {
+    .ai-hub-grid { grid-template-columns: 1fr; }
+    .ai-hub-chat { max-height: 75vh; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<div class="ai-hub-grid">
+  <aside class="ai-hub-sidebar">
+    <div>
+      <div class="eyebrow" style="color: var(--acc);">Live DB Context</div>
+      <h2 style="margin:4px 0 12px; font-size:20px;">Workshop Pulse</h2>
+      <div class="mini-stats">
+        <div class="mini-stat"><strong style="color:var(--ok);">{{ stats.available }}</strong><span>Available</span></div>
+        <div class="mini-stat"><strong>{{ stats.booked }}</strong><span>Booked</span></div>
+        <div class="mini-stat"><strong style="{% if stats.overdue %}color:var(--danger);{% endif %}">{{ stats.overdue }}</strong><span>Overdue</span></div>
+        <div class="mini-stat"><strong>{{ stats.open_tickets }}</strong><span>Open Notes</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px;">Project Tool Planner</div>
+      <div class="prompt-list">
+        <button type="button" class="prompt-btn" onclick="hubSend('I want to build an LED desk lamp with a wooden base and 3D printed shade')">LED desk lamp + wood base</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Recommend tools for an Arduino sensor enclosure project')">Arduino sensor enclosure</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('What tools do I need to make a custom wooden bookshelf?')">Custom wooden bookshelf</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px;">Operations &amp; Safety</div>
+      <div class="prompt-list">
+        <button type="button" class="prompt-btn" onclick="hubSend(&quot;What's available right now?&quot;)">Check live availability</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Show overdue bookings and estimated late fees')">Overdue &amp; late fees</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Are there any open maintenance issues?')">Open maintenance notes</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Show equipment utilization summary')">Utilization analytics</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Give me all workshop safety rules')">Safety checklists</button>
+      </div>
+    </div>
+
+    <div class="engine-box">
+      <strong>Active Engine: {{ engine.label }}</strong>
+      {% if engine.mode == 'llm' %}
+        Generative LLM mode is active and grounded with live database inventory, bookings, and safety rules.
+      {% else %}
+        Running offline with the built-in <strong>Forge Live-DB Engine</strong>. To upgrade to a generative LLM, set
+        <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> before starting Django — zero extra packages needed.
+      {% endif %}
+    </div>
+  </aside>
+
+  <section class="ai-hub-chat" aria-label="Forge AI Workspace">
+    <div class="hub-chat-header">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="pulse-dot"></span>
+          <strong style="font-size:17px; color:#FFFFFF;">Forge AI Assistant</strong>
+          <span class="badge engine" id="hub-engine-badge">{{ engine.label }}</span>
+        </div>
+        <div class="mono" style="margin-top:2px; font-size:11px;">Connected to {{ stats.total_equipment }} machines · {{ stats.members }} members · ${{ stats.late_fee_per_day }}/day late fee</div>
+      </div>
+      <div class="actions-row">
+        <a class="btn small secondary" href="{% url 'booking_new' %}">+ New Booking</a>
+        <button type="button" class="btn small secondary" id="hub-clear-btn">Clear Chat</button>
+      </div>
+    </div>
+
+    <div id="hub-messages"></div>
+    <div id="hub-suggestions"></div>
+
+    <div class="hub-composer">
+      <form id="hub-form" class="ai-input-box">
+        <input type="text" id="hub-input" placeholder="Ask about any machine, member, overdue fee, safety rule, or project plan…" autocomplete="off">
+        <button type="submit" id="hub-send" class="ai-send-btn" aria-label="Send message">↑</button>
+      </form>
+      <div style="font: 400 11px var(--mono); color: var(--mute); text-align:center; margin-top:8px;">
+        History stays synced with the quick drawer (<strong style="color:var(--text);">Ctrl+K</strong>) on every page.
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var msgsEl = document.getElementById('hub-messages');
+  var suggEl = document.getElementById('hub-suggestions');
+  var inputEl = document.getElementById('hub-input');
+  var sendBtn = document.getElementById('hub-send');
+  var formEl = document.getElementById('hub-form');
+  var clearBtn = document.getElementById('hub-clear-btn');
+  var badgeEl = document.getElementById('hub-engine-badge');
+  var initialPrompt = "{{ initial_prompt|escapejs }}";
+
+  var DEFAULT_SUGG = [
+    "What's available right now?",
+    'Recommend tools for a robot project',
+    'Show overdue bookings & fees',
+    'Table saw safety rules'
+  ];
+  var WELCOME = {
+    role: 'assistant',
+    content: "Welcome to the **Forge AI Hub**! I have live read access to the makerspace inventory, bookings, members, overdue reports, and open maintenance notes.\n\nTell me **what you want to build** for a custom tool & safety plan, or click any prompt on the left to explore live workshop status.",
+    actions: [
+      { label: 'Browse Equipment', url: '/equipment/', style: 'primary' },
+      { label: 'New Booking', url: '/bookings/new/' },
+      { label: 'Overdue Report', url: '/reports/overdue/' }
+    ]
+  };
+
+  var history = ForgeAIUtils.loadHistory();
+  var sending = false;
+
+  function renderSuggestions(list) {
+    suggEl.innerHTML = '';
+    (list || DEFAULT_SUGG).slice(0, 4).forEach(function (label) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ai-chip';
+      btn.textContent = label;
+      btn.addEventListener('click', function () { window.hubSend(label); });
+      suggEl.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    msgsEl.innerHTML = '';
+    if (!history.length) {
+      msgsEl.appendChild(ForgeAIUtils.createBubble(WELCOME));
+      renderSuggestions(DEFAULT_SUGG);
+    } else {
+      history.forEach(function (m) { msgsEl.appendChild(ForgeAIUtils.createBubble(m)); });
+      var last = history[history.length - 1];
+      renderSuggestions(last && last.suggestions ? last.suggestions : DEFAULT_SUGG);
+    }
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
+
+  window.hubSend = async function (prefill) {
+    if (sending) return;
+    var text = (typeof prefill === 'string' ? prefill : inputEl.value).trim();
+    if (!text) return;
+
+    sending = true;
+    sendBtn.disabled = true;
+    inputEl.value = '';
+    var userMsg = { role: 'user', content: text };
+    history.push(userMsg);
+    ForgeAIUtils.saveHistory(history);
+    if (history.length === 1) msgsEl.innerHTML = '';
+    msgsEl.appendChild(ForgeAIUtils.createBubble(userMsg));
+
+    var typing = ForgeAIUtils.createTypingBubble();
+    msgsEl.appendChild(typing);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+
+    try {
+      var data = await ForgeAIUtils.sendToAPI(text, history.slice(0, -1));
+      typing.remove();
+      var botMsg = {
+        role: 'assistant',
+        content: data.reply,
+        actions: data.actions || [],
+        suggestions: data.suggestions || DEFAULT_SUGG,
+        note: data.note || ''
+      };
+      history.push(botMsg);
+      ForgeAIUtils.saveHistory(history);
+      msgsEl.appendChild(ForgeAIUtils.createBubble(botMsg));
+      renderSuggestions(botMsg.suggestions);
+      if (data.label) badgeEl.textContent = data.label;
+    } catch (err) {
+      typing.remove();
+      msgsEl.appendChild(ForgeAIUtils.createBubble({
+        role: 'assistant',
+        content: 'Could not reach the Forge AI endpoint. Please try again.'
+      }));
+    } finally {
+      sending = false;
+      sendBtn.disabled = false;
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+      inputEl.focus();
+    }
+  };
+
+  formEl.addEventListener('submit', function (e) { e.preventDefault(); window.hubSend(); });
+  clearBtn.addEventListener('click', function () {
+    ForgeAIUtils.clearHistory();
+    history = [];
+    renderAll();
+  });
+
+  renderAll();
+  if (initialPrompt) {
+    window.hubSend(initialPrompt);
+  }
+})();
+</script>
+{% endblock %}

@@ -1,27 +1,473 @@
 {% extends "inventory/base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% load static %}
+{% block title %}Home{% endblock %}
+{% block body_class %}page-hero{% endblock %}
+{% block main_class %}{% endblock %}
+{% block extra_css %}
+<style>
+  /* Full-bleed NetMirror / Netflix Billboard Hero */
+  .nm-billboard {
+    position: relative;
+    min-height: clamp(500px, 74vh, 690px);
+    display: flex;
+    align-items: flex-end;
+    padding: 110px var(--gutter) 86px;
+    overflow: hidden;
+    background: #0B0B0B;
+  }
+  .nm-billboard-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    filter: brightness(0.84) saturate(1.08);
+  }
+  .nm-billboard::before {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(90deg, rgba(11,11,11,.94) 0%, rgba(11,11,11,.68) 42%, rgba(11,11,11,.14) 76%, rgba(11,11,11,.25) 100%);
+  }
+  .nm-billboard::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 220px; z-index: 1;
+    background: linear-gradient(180deg, transparent 0%, rgba(20,20,20,.88) 70%, #141414 100%);
+  }
+  .nm-hero-copy {
+    position: relative; z-index: 2; max-width: 610px;
+  }
+  .nm-series-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 700 11px var(--mono); letter-spacing: .16em; text-transform: uppercase;
+    color: #E5E5E5; margin-bottom: 10px;
+  }
+  .nm-series-tag b {
+    font-family: var(--display); font-size: 20px; color: var(--acc);
+    letter-spacing: .06em; line-height: 1;
+  }
+  .nm-hero-title {
+    margin: 0 0 12px;
+    font-family: var(--display);
+    font-size: clamp(48px, 7vw, 84px);
+    line-height: 0.94;
+    letter-spacing: 0.02em;
+    text-shadow: 0 6px 28px rgba(0,0,0,.7);
+  }
+  .nm-meta-strip {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 14px; font-size: 13.5px; font-weight: 600;
+  }
+  .nm-match { color: var(--ok); }
+  .nm-chip-outline {
+    font: 600 10.5px var(--mono); padding: 2px 6px;
+    border: 1px solid rgba(255,255,255,.45); border-radius: 3px; color: #E5E5E5;
+  }
+  .nm-hero-desc {
+    margin: 0 0 22px; font-size: 15.5px; line-height: 1.5; color: #E5E5E5;
+    text-shadow: 0 2px 10px rgba(0,0,0,.75);
+    max-width: 54ch;
+  }
+  .nm-hero-ai-bar {
+    margin-top: 20px;
+    display: flex; align-items: center; gap: 8px; max-width: 500px;
+    background: rgba(18,18,18,.78); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(12px);
+    border-radius: 6px; padding: 5px 5px 5px 14px;
+  }
+  .nm-hero-ai-bar:focus-within { border-color: var(--acc); }
+  .nm-hero-ai-bar input {
+    flex: 1; background: transparent; border: none; color: #fff;
+    font-size: 13.5px; outline: none; padding: 6px 0;
+  }
+  .nm-hero-ai-bar input::placeholder { color: #B3B3B3; }
+
+  /* Row wrapper overlapping hero bottom edge like NetMirror/Netflix */
+  .nm-rows-shell {
+    position: relative; z-index: 4;
+    margin-top: -54px;
+    padding-bottom: 64px;
+    display: flex; flex-direction: column; gap: 36px;
+  }
+  .nm-filter-strip {
+    padding: 0 var(--gutter);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+
+  /* Carousel Row */
+  .nm-row { padding: 0 var(--gutter); position: relative; }
+  .nm-row-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .nm-row-head h2 {
+    margin: 0; font-size: clamp(18px, 2vw, 22px); font-weight: 700; letter-spacing: -.015em;
+  }
+  .nm-row-head a {
+    font: 600 12px var(--mono); color: #A3A3A3; transition: color .15s;
+  }
+  .nm-row-head a:hover { color: var(--acc); }
+
+  .nm-carousel-wrap { position: relative; }
+  .nm-track {
+    display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    padding: 10px 4px 16px;
+    scrollbar-width: none;
+  }
+  .nm-track::-webkit-scrollbar { display: none; }
+  .nm-track .poster-card { width: 280px; scroll-snap-align: start; }
+
+  .nm-arrow {
+    position: absolute; top: 10px; bottom: 16px; width: 42px; z-index: 8;
+    border: none; background: rgba(14,14,14,.72); color: #fff;
+    font-size: 26px; cursor: pointer; opacity: 0; transition: opacity .18s, background .18s;
+    display: grid; place-items: center; border-radius: 4px;
+  }
+  .nm-carousel-wrap:hover .nm-arrow { opacity: 1; }
+  .nm-arrow:hover { background: rgba(14,14,14,.92); color: var(--acc); }
+  .nm-arrow.prev { left: 0; }
+  .nm-arrow.next { right: 0; }
+
+  /* NetMirror / Netflix Top 10 Ranked Cards */
+  .top-card {
+    display: flex; align-items: flex-end; flex-shrink: 0;
+    scroll-snap-align: start; position: relative;
+    padding-left: 44px; width: 295px; cursor: pointer;
+  }
+  .top-rank {
+    position: absolute; left: -6px; bottom: -10px; z-index: 1;
+    font-family: var(--display); font-size: 132px; line-height: 0.78;
+    color: #141414;
+    -webkit-text-stroke: 3.5px rgba(255,255,255,.42);
+    user-select: none; pointer-events: none;
+    transition: -webkit-text-stroke-color .2s;
+  }
+  .top-card:hover .top-rank { -webkit-text-stroke-color: var(--acc); }
+  .top-card .poster-card { width: 100%; z-index: 2; aspect-ratio: 4 / 3; }
+
+  /* Alert strip cards */
+  .alert-card {
+    width: 310px; flex-shrink: 0; scroll-snap-align: start;
+    background: #1B1B1B; border: 1px solid rgba(255,255,255,.1);
+    border-left: 4px solid var(--acc); border-radius: 8px;
+    padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .alert-card.warn { border-left-color: var(--warn); }
+
+  @media (max-width: 700px) {
+    .nm-billboard { min-height: 520px; padding-top: 90px; padding-bottom: 78px; }
+    .nm-track .poster-card { width: 235px; }
+    .top-card { width: 250px; padding-left: 38px; }
+    .top-rank { font-size: 108px; }
+    .nm-arrow { display: none; }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <div class="eyebrow">Overview</div>
-      <h2>Workshop Status</h2>
+<!-- Full-Bleed NetMirror Billboard Hero -->
+<section class="nm-billboard">
+  <img class="nm-billboard-bg" src="{% static 'images/hero-forge.jpg' %}" alt="The Forge Makerspace workshop">
+  <div class="nm-hero-copy">
+    <div class="nm-series-tag"><b>F</b> LIVE WORKSHOP · {{ available_count }} OF {{ equipment_count }} READY</div>
+    <h1 class="nm-hero-title">{% if hero_item %}{{ hero_item.name }}{% else %}THE FORGE{% endif %}</h1>
+    <div class="nm-meta-strip">
+      <span class="nm-match">{{ available_count }} Ready Now</span>
+      <span class="nm-chip-outline">{{ category_count }} ZONES</span>
+      <span class="nm-chip-outline">{{ member_count }} MEMBERS</span>
+      {% if overdue_count %}
+      <span class="badge overdue">{{ overdue_count }} Overdue</span>
+      {% else %}
+      <span class="nm-chip-outline">ON SCHEDULE</span>
+      {% endif %}
+      <span style="color:#B3B3B3;">${{ late_fee_per_day }}/day late fee</span>
     </div>
+    <p class="nm-hero-desc">
+      {% if hero_item %}
+        Featured right now in <strong>{{ hero_item.category.category_name }}</strong> ({{ hero_item.serial_number }}).
+        Explore every 3D printer, woodworking station, and electronics bench like a streaming catalog — powered by live Forge AI recommendations.
+      {% else %}
+        Book shared 3D printers, woodworking machinery, and electronics benches with live status tracking and built-in Forge AI assistance.
+      {% endif %}
+    </p>
+    <div class="actions-row">
+      {% if hero_item and hero_item.status == "AVAILABLE" %}
+      <a class="btn white" href="{% url 'booking_new' %}?equipment={{ hero_item.equipment_id }}">▶ Book Now</a>
+      <button type="button" class="btn glass" onclick="ForgeModal.open({
+        id: '{{ hero_item.equipment_id }}',
+        name: '{{ hero_item.name|escapejs }}',
+        category: '{{ hero_item.category.category_name|escapejs }}',
+        serial: '{{ hero_item.serial_number|escapejs }}',
+        status: '{{ hero_item.status }}',
+        statusLabel: '{{ hero_item.get_status_display|escapejs }}',
+        cost: '{{ hero_item.replacement_cost }}',
+        bookings: '{{ hero_item.total_bookings }}',
+        image: '{% static hero_item.image_path %}',
+        borrower: '{% if hero_item.active_booking %}{{ hero_item.active_booking.member.full_name|escapejs }}{% endif %}',
+        warning: '{{ hero_item.open_maintenance_note|escapejs }}'
+      })">ⓘ More Info</button>
+      {% else %}
+      <a class="btn white" href="{% url 'booking_new' %}">▶ New Booking</a>
+      <a class="btn glass" href="{% url 'equipment_list' %}">ⓘ Browse Catalog</a>
+      {% endif %}
+      <a class="btn ai-btn" href="{% url 'assistant' %}">✦ Forge AI Hub</a>
+    </div>
+
+    <form id="hero-ai-form" class="nm-hero-ai-bar">
+      <input type="text" id="hero-ai-input" placeholder="Ask Forge AI: &quot;Tools for an LED desk lamp?&quot; or &quot;What's free?&quot;" autocomplete="off">
+      <button type="submit" class="btn small">Ask AI</button>
+    </form>
   </div>
-  <div class="stat-grid">
-    <div class="stat"><div class="num">{{ member_count }}</div><div class="label">Members</div></div>
-    <div class="stat"><div class="num">{{ equipment_count }}</div><div class="label">Equipment Items</div></div>
-    <div class="stat"><div class="num">{{ active_bookings }}</div><div class="label">Active Bookings</div></div>
-    <div class="stat"><div class="num">{{ overdue_count }}</div><div class="label">Overdue Now</div></div>
+</section>
+
+<!-- Overlapping Content Rows -->
+<div class="nm-rows-shell">
+  <!-- Filter Chips (NetMirror genre strip) -->
+  <div class="nm-filter-strip">
+    <div class="pill-row">
+      <a class="pill active" href="{% url 'dashboard' %}">All</a>
+      <a class="pill" href="{% url 'equipment_list' %}?status=AVAILABLE">Available Now</a>
+      {% for cat in categories %}
+      <a class="pill" href="{% url 'equipment_list' %}?category={{ cat.category_id }}">{{ cat.category_name }}</a>
+      {% endfor %}
+    </div>
+    <span class="badge engine">{{ ai_engine.label }}</span>
   </div>
+
+  <!-- Row 1: Continue Building (Active & Overdue Bookings) -->
+  {% if active_bookings_list %}
+  <section class="nm-row">
+    <div class="nm-row-head">
+      <h2>Continue Building · Active Bookings</h2>
+      <a href="{% url 'booking_list' %}">Manage All →</a>
+    </div>
+    <div class="nm-carousel-wrap">
+      <button type="button" class="nm-arrow prev" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
+      <div class="nm-track">
+        {% for b in active_bookings_list %}
+        <a class="poster-card" href="{% url 'booking_list' %}">
+          <img src="{% static b.image_path %}" alt="{{ b.equipment.name }}">
+          <div class="poster-top">
+            <span class="poster-tag">{{ b.equipment.category.category_name }}</span>
+            <span class="badge {{ b.status|lower }}">{{ b.get_status_display }}</span>
+          </div>
+          <div class="poster-bottom">
+            <h3 class="poster-title">{{ b.equipment.name }}</h3>
+            <div class="poster-meta">
+              <span>{{ b.member.full_name }}</span>
+              <span>· Due {{ b.due_date|date:"M d" }}</span>
+            </div>
+          </div>
+          <div class="poster-progress"><span style="width: {% if b.status == 'OVERDUE' %}100%{% else %}62%{% endif %};"></span></div>
+        </a>
+        {% endfor %}
+      </div>
+      <button type="button" class="nm-arrow next" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Row 2: Top Booked Ranked Row (Netflix / NetMirror Top 10 Style) -->
+  {% if top_ranked %}
+  <section class="nm-row">
+    <div class="nm-row-head">
+      <h2>Top Used in The Forge</h2>
+      <a href="{% url 'report_utilization' %}">Utilization Report →</a>
+    </div>
+    <div class="nm-carousel-wrap">
+      <button type="button" class="nm-arrow prev" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
+      <div class="nm-track" style="gap: 18px;">
+        {% for e in top_ranked %}
+        <div class="top-card" onclick="ForgeModal.open({
+          id: '{{ e.equipment_id }}',
+          name: '{{ e.name|escapejs }}',
+          category: '{{ e.category.category_name|escapejs }}',
+          serial: '{{ e.serial_number|escapejs }}',
+          status: '{{ e.status }}',
+          statusLabel: '{{ e.get_status_display|escapejs }}',
+          cost: '{{ e.replacement_cost }}',
+          bookings: '{{ e.total_bookings }}',
+          image: '{% static e.image_path %}',
+          borrower: '{% if e.active_booking %}{{ e.active_booking.member.full_name|escapejs }}{% endif %}',
+          warning: '{{ e.open_maintenance_note|escapejs }}'
+        })">
+          <span class="top-rank">{{ forloop.counter }}</span>
+          <div class="poster-card">
+            <img src="{% static e.image_path %}" alt="{{ e.name }}">
+            <div class="poster-top">
+              {% if e.has_open_maintenance %}<span class="poster-tag warn">⚠ Note</span>{% else %}<span></span>{% endif %}
+              <span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span>
+            </div>
+            <div class="poster-bottom">
+              <h3 class="poster-title">{{ e.name }}</h3>
+              <div class="poster-meta">
+                <span>{{ e.category.category_name }}</span>
+                <span>· {{ e.total_bookings }} booking{{ e.total_bookings|pluralize }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="button" class="nm-arrow next" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Row 3: Ready to Book Right Now -->
+  <section class="nm-row">
+    <div class="nm-row-head">
+      <h2>Available Now · Ready to Book</h2>
+      <a href="{% url 'equipment_list' %}?status=AVAILABLE">See All →</a>
+    </div>
+    {% if available_items %}
+    <div class="nm-carousel-wrap">
+      <button type="button" class="nm-arrow prev" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
+      <div class="nm-track">
+        {% for e in available_items %}
+        <article class="poster-card" onclick="ForgeModal.open({
+          id: '{{ e.equipment_id }}',
+          name: '{{ e.name|escapejs }}',
+          category: '{{ e.category.category_name|escapejs }}',
+          serial: '{{ e.serial_number|escapejs }}',
+          status: '{{ e.status }}',
+          statusLabel: '{{ e.get_status_display|escapejs }}',
+          cost: '{{ e.replacement_cost }}',
+          bookings: '{{ e.total_bookings }}',
+          image: '{% static e.image_path %}',
+          borrower: '',
+          warning: '{{ e.open_maintenance_note|escapejs }}'
+        })">
+          <img src="{% static e.image_path %}" alt="{{ e.name }}">
+          <div class="poster-top">
+            <span class="poster-tag">{{ e.category.category_name }}</span>
+            {% if e.has_open_maintenance %}<span class="poster-tag warn">⚠ Check Note</span>{% else %}<span class="badge available">Ready</span>{% endif %}
+          </div>
+          <div class="poster-bottom">
+            <h3 class="poster-title">{{ e.name }}</h3>
+            <div class="poster-meta"><span>{{ e.serial_number }}</span><span>· ${{ e.replacement_cost }}</span></div>
+            <div class="poster-hover-actions">
+              <a class="btn white small" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}" onclick="event.stopPropagation()">▶ Book</a>
+              <button type="button" class="btn glass small" onclick="event.stopPropagation(); ForgeAI.open('Tell me about {{ e.name|escapejs }} safety rules and tips')">✦ AI</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <button type="button" class="nm-arrow next" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>
+    </div>
+    {% else %}
+    <p class="empty">All machines are currently checked out or under maintenance.</p>
+    {% endif %}
+  </section>
+
+  <!-- Row 4+: Category Rows (NetMirror Genre Carousels) -->
+  {% for group in category_rows %}
+  <section class="nm-row">
+    <div class="nm-row-head">
+      <h2>{{ group.category.category_name }}</h2>
+      <a href="{% url 'equipment_list' %}?category={{ group.category.category_id }}">Explore Zone →</a>
+    </div>
+    <div class="nm-carousel-wrap">
+      <button type="button" class="nm-arrow prev" onclick="scrollRow(this, -1)" aria-label="Scroll left">‹</button>
+      <div class="nm-track">
+        {% for e in group.items %}
+        <article class="poster-card" onclick="ForgeModal.open({
+          id: '{{ e.equipment_id }}',
+          name: '{{ e.name|escapejs }}',
+          category: '{{ e.category.category_name|escapejs }}',
+          serial: '{{ e.serial_number|escapejs }}',
+          status: '{{ e.status }}',
+          statusLabel: '{{ e.get_status_display|escapejs }}',
+          cost: '{{ e.replacement_cost }}',
+          bookings: '{{ e.total_bookings }}',
+          image: '{% static e.image_path %}',
+          borrower: '{% if e.active_booking %}{{ e.active_booking.member.full_name|escapejs }}{% endif %}',
+          warning: '{{ e.open_maintenance_note|escapejs }}'
+        })">
+          <img src="{% static e.image_path %}" alt="{{ e.name }}">
+          <div class="poster-top">
+            {% if e.has_open_maintenance %}<span class="poster-tag warn">⚠ Repair Note</span>{% else %}<span class="poster-tag">{{ e.serial_number }}</span>{% endif %}
+            <span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span>
+          </div>
+          <div class="poster-bottom">
+            <h3 class="poster-title">{{ e.name }}</h3>
+            <div class="poster-meta">
+              {% if e.active_booking %}<span>With {{ e.active_booking.member.first_name }}</span>{% else %}<span>${{ e.replacement_cost }} value</span>{% endif %}
+              <span>· {{ e.total_bookings }} use{{ e.total_bookings|pluralize }}</span>
+            </div>
+            <div class="poster-hover-actions">
+              {% if e.status == "AVAILABLE" %}
+              <a class="btn white small" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}" onclick="event.stopPropagation()">▶ Book</a>
+              {% endif %}
+              <button type="button" class="btn glass small" onclick="event.stopPropagation(); ForgeAI.open('Check {{ e.name|escapejs }} status and safety rules')">✦ AI</button>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <button type="button" class="nm-arrow next" onclick="scrollRow(this, 1)" aria-label="Scroll right">›</button>
+    </div>
+  </section>
+  {% endfor %}
+
+  <!-- Alerts & Maintenance Row -->
+  {% if overdue_rows or open_maintenance %}
+  <section class="nm-row">
+    <div class="nm-row-head">
+      <h2>Workshop Alerts &amp; Upkeep</h2>
+      <a href="{% url 'report_overdue' %}">View Overdue Report →</a>
+    </div>
+    <div class="nm-track">
+      {% for r in overdue_rows %}
+      <div class="alert-card">
+        <div>
+          <div class="badge overdue" style="margin-bottom:8px;">Overdue · {{ r.days_overdue }}d</div>
+          <div style="font-weight:700; font-size:15px;">{{ r.equipment_name }}</div>
+          <div class="muted" style="font-size:12.5px;">{{ r.member_name }} · Est. fee ${{ r.estimated_fee }}</div>
+        </div>
+        <div class="actions-row">
+          <a class="btn small secondary" href="{% url 'booking_list' %}">Resolve Return</a>
+        </div>
+      </div>
+      {% endfor %}
+      {% for m in open_maintenance %}
+      <div class="alert-card warn">
+        <div>
+          <div class="badge booked" style="margin-bottom:8px;">Maintenance Note</div>
+          <div style="font-weight:700; font-size:15px;">{{ m.equipment.name }}</div>
+          <div class="muted" style="font-size:12.5px;">{{ m.description }}</div>
+        </div>
+        <div class="actions-row">
+          <a class="btn small secondary" href="{% url 'maintenance_list' %}">Open Ticket</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Quick Management Strip -->
+  <section class="nm-row">
+    <div class="nm-row-head"><h2>Workshop Management</h2></div>
+    <div class="actions-row">
+      <a class="btn" href="{% url 'booking_new' %}">+ New Booking</a>
+      <a class="btn secondary" href="{% url 'equipment_new' %}">+ Add Equipment</a>
+      <a class="btn secondary" href="{% url 'member_new' %}">+ Add Member</a>
+      <a class="btn secondary" href="{% url 'maintenance_new' %}">+ Log Maintenance</a>
+      <a class="btn ai-btn" href="{% url 'assistant' %}">✦ Plan Project with AI</a>
+    </div>
+  </section>
 </div>
-<div class="panel">
-  <div class="panel-header"><h2>Quick actions</h2></div>
-  <div class="actions-row">
-    <a class="btn" href="{% url 'booking_new' %}">+ New Booking</a>
-    <a class="btn secondary" href="{% url 'member_new' %}">+ New Member</a>
-    <a class="btn secondary" href="{% url 'equipment_new' %}">+ New Equipment</a>
-    <a class="btn secondary" href="{% url 'maintenance_new' %}">+ Log Maintenance</a>
-  </div>
-</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function scrollRow(btn, dir) {
+  var track = btn.parentElement.querySelector('.nm-track');
+  if (track) track.scrollBy({ left: dir * 560, behavior: 'smooth' });
+}
+document.getElementById('hero-ai-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var input = document.getElementById('hero-ai-input');
+  var val = input.value.trim();
+  input.value = '';
+  if (val) ForgeAI.open(val); else ForgeAI.open();
+});
+</script>
 {% endblock %}

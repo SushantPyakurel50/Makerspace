@@ -1,33 +1,60 @@
 {% extends "inventory/base.html" %}
-{% block title %}Categories{% endblock %}
+{% load static %}
+{% block title %}Workshop Zones{% endblock %}
 {% block content %}
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <div class="eyebrow">Table</div>
-      <h2>Categories</h2>
-    </div>
-    <a class="btn" href="{% url 'category_new' %}">+ New Category</a>
+<div class="panel-header" style="border-bottom: 1px solid var(--line);">
+  <div>
+    <div class="eyebrow">Explore by Zone</div>
+    <h1>Categories &amp; Zones</h1>
   </div>
-  {% if categories %}
-  <table>
-    <tr><th>Name</th><th>Description</th><th></th></tr>
-    {% for c in categories %}
-    <tr>
-      <td>{{ c.category_name }}</td>
-      <td>{{ c.description|default:"—" }}</td>
-      <td class="actions-row">
-        <a class="btn small secondary" href="{% url 'category_edit' c.category_id %}">Edit</a>
-        <form method="post" action="{% url 'category_delete' c.category_id %}" style="display:inline;" onsubmit="return confirm('Delete this category?');">
-          {% csrf_token %}
-          <button class="btn small danger" type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <p class="empty">No categories yet.</p>
-  {% endif %}
+  <a class="btn small" href="{% url 'category_new' %}">+ Add Zone</a>
 </div>
+
+{% if categories %}
+<div class="poster-grid" style="margin-bottom: 24px;">
+  {% for c in categories %}
+  <article class="poster-card" onclick="window.location.href='{% url 'equipment_list' %}?category={{ c.category_id }}'">
+    <img src="{% static c.image_path %}" alt="{{ c.category_name }}">
+    <div class="poster-top">
+      <span class="poster-tag">{{ c.total_items }} machine{{ c.total_items|pluralize }}</span>
+      <span class="badge {% if c.available_items %}available{% else %}cancelled{% endif %}">{{ c.available_items }} ready</span>
+    </div>
+    <div class="poster-bottom">
+      <h3 class="poster-title">{{ c.category_name }}</h3>
+      <div class="poster-meta"><span>{{ c.description|default:"Workshop equipment zone"|truncatechars:54 }}</span></div>
+      <div class="poster-hover-actions">
+        <a class="btn white small" href="{% url 'equipment_list' %}?category={{ c.category_id }}" onclick="event.stopPropagation()">Explore</a>
+        <a class="btn glass small" href="{% url 'category_edit' c.category_id %}" onclick="event.stopPropagation()">Edit</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <tr><th>Zone</th><th>Description</th><th>Total</th><th>Available</th><th></th></tr>
+      {% for c in categories %}
+      <tr>
+        <td><strong>{{ c.category_name }}</strong></td>
+        <td class="muted">{{ c.description|default:"—" }}</td>
+        <td class="mono">{{ c.total_items }}</td>
+        <td><span class="badge {% if c.available_items %}available{% else %}cancelled{% endif %}">{{ c.available_items }} ready</span></td>
+        <td class="actions-row">
+          <a class="btn small secondary" href="{% url 'equipment_list' %}?category={{ c.category_id }}">Browse</a>
+          <a class="btn small secondary" href="{% url 'category_edit' c.category_id %}">Edit</a>
+          <form method="post" action="{% url 'category_delete' c.category_id %}" style="display:inline;" onsubmit="return confirm('Delete this category?');">
+            {% csrf_token %}
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="panel"><p class="empty">No zones yet.</p></div>
+{% endif %}
 {% endblock %}

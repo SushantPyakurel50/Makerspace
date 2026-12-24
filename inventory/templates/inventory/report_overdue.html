@@ -7,21 +7,41 @@
       <div class="eyebrow">Complex Query · Booking + Member + Equipment + Category</div>
       <h2>Overdue Bookings</h2>
     </div>
+    <button type="button" class="btn small ai-btn" onclick="ForgeAI.open('Summarize overdue bookings and estimated late fees')">Ask AI Insights</button>
   </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px;">
+    <div class="stat">
+      <div class="num {% if rows %}danger{% else %}ok{% endif %}">{{ rows|length }}</div>
+      <div class="label">Overdue Items</div>
+    </div>
+    <div class="stat">
+      <div class="num">${{ total_est_fees }}</div>
+      <div class="label">Est. Accrued Fees</div>
+    </div>
+    <div class="stat">
+      <div class="num">${{ late_fee_per_day }}</div>
+      <div class="label">Rate Per Day</div>
+    </div>
+  </div>
+
   {% if rows %}
-  <table>
-    <tr><th>Member</th><th>Contact</th><th>Equipment</th><th>Category</th><th>Due</th><th>Days Overdue</th></tr>
-    {% for r in rows %}
-    <tr>
-      <td>{{ r.member_name }}</td>
-      <td>{{ r.member_email }}</td>
-      <td>{{ r.equipment_name }}</td>
-      <td>{{ r.category_name }}</td>
-      <td>{{ r.due_date }}</td>
-      <td><span class="badge overdue">{{ r.days_overdue }} day{{ r.days_overdue|pluralize }}</span></td>
-    </tr>
-    {% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Member</th><th>Contact</th><th>Equipment</th><th>Category</th><th>Due</th><th>Overdue</th><th>Est. Fee</th></tr>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.member_name }}</strong></td>
+        <td class="mono">{{ r.member_email }}</td>
+        <td>{{ r.equipment_name }}</td>
+        <td>{{ r.category_name }}</td>
+        <td class="mono">{{ r.due_date|date:"M d, Y H:i" }}</td>
+        <td><span class="badge overdue">{{ r.days_overdue }} day{{ r.days_overdue|pluralize }}</span></td>
+        <td class="mono" style="color:var(--danger);">${{ r.estimated_fee }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
   {% else %}
   <p class="empty">Nothing overdue right now — the workshop is running on time.</p>
   {% endif %}

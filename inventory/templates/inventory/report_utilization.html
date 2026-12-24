@@ -7,20 +7,44 @@
       <div class="eyebrow">Complex Query · Equipment + Category + Booking (aggregated)</div>
       <h2>Equipment Utilization</h2>
     </div>
+    <button type="button" class="btn small ai-btn" onclick="ForgeAI.open('Analyze equipment utilization and recommend what to watch')">Ask AI Insights</button>
   </div>
+
+  <div class="stat-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px;">
+    <div class="stat">
+      <div class="num">{{ total_bookings }}</div>
+      <div class="label">Total Bookings</div>
+    </div>
+    <div class="stat">
+      <div class="num {% if total_late_returns %}danger{% else %}ok{% endif %}">{{ total_late_returns }}</div>
+      <div class="label">Late Returns</div>
+    </div>
+    <div class="stat">
+      <div class="num">${{ total_late_fees }}</div>
+      <div class="label">Collected Late Fees</div>
+    </div>
+  </div>
+
   {% if rows %}
-  <table>
-    <tr><th>Equipment</th><th>Category</th><th>Total Bookings</th><th>Late Returns</th><th>Total Late Fees</th></tr>
-    {% for r in rows %}
-    <tr>
-      <td>{{ r.equipment_name }}</td>
-      <td>{{ r.category_name }}</td>
-      <td>{{ r.total_bookings }}</td>
-      <td>{{ r.late_returns }}</td>
-      <td>${{ r.total_late_fees }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Equipment</th><th>Category</th><th>Bookings</th><th style="min-width:150px;">Demand</th><th>Late Returns</th><th>Late Fees</th></tr>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.equipment_name }}</strong></td>
+        <td>{{ r.category_name }}</td>
+        <td class="mono">{{ r.total_bookings }}</td>
+        <td>
+          <div class="progress" title="{{ r.total_bookings }} booking(s)">
+            <span style="width: {{ r.bar_pct }}%;"></span>
+          </div>
+        </td>
+        <td class="mono">{{ r.late_returns }}</td>
+        <td class="mono">${{ r.total_late_fees }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
   {% else %}
   <p class="empty">No equipment recorded yet.</p>
   {% endif %}

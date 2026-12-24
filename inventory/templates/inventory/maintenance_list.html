@@ -4,31 +4,43 @@
 <div class="panel">
   <div class="panel-header">
     <div>
-      <div class="eyebrow">Table</div>
+      <div class="eyebrow">Repairs &amp; Safety · {{ open_count }} open · {{ resolved_count }} resolved</div>
       <h2>Maintenance Records</h2>
     </div>
-    <a class="btn" href="{% url 'maintenance_new' %}">+ Log Issue</a>
+    <div class="actions-row">
+      <button type="button" class="btn small ai-btn" onclick="ForgeAI.open('Show open maintenance issues and safety impact')">Ask AI Triage</button>
+      <a class="btn" href="{% url 'maintenance_new' %}">+ Log Issue</a>
+    </div>
   </div>
   {% if records %}
-  <table>
-    <tr><th>Equipment</th><th>Reported</th><th>Description</th><th>Resolved</th><th></th></tr>
-    {% for r in records %}
-    <tr>
-      <td>{{ r.equipment.name }}</td>
-      <td>{{ r.reported_date }}</td>
-      <td>{{ r.description }}</td>
-      <td>{{ r.resolved_date|default:"Open" }}</td>
-      <td class="actions-row">
-        {% if not r.resolved_date %}
-        <form method="post" action="{% url 'maintenance_resolve' r.record_id %}" style="display:inline;">
-          {% csrf_token %}
-          <button class="btn small" type="submit">Mark Resolved</button>
-        </form>
-        {% endif %}
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Equipment</th><th>Reported</th><th>Description</th><th>Status</th><th></th></tr>
+      {% for r in records %}
+      <tr>
+        <td><a href="{% url 'equipment_maintenance' r.equipment_id %}" style="color:var(--acc);">{{ r.equipment.name }}</a></td>
+        <td class="mono">{{ r.reported_date|date:"M d, Y H:i" }}</td>
+        <td>{{ r.description }}</td>
+        <td>
+          {% if r.resolved_date %}
+          <span class="badge available">Resolved</span>
+          <div class="mono" style="margin-top:3px;">{{ r.resolved_date|date:"M d, Y" }}</div>
+          {% else %}
+          <span class="badge maintenance">Open</span>
+          {% endif %}
+        </td>
+        <td class="actions-row">
+          {% if not r.resolved_date %}
+          <form method="post" action="{% url 'maintenance_resolve' r.record_id %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn small" type="submit">Mark Resolved</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
   {% else %}
   <p class="empty">No maintenance records yet.</p>
   {% endif %}

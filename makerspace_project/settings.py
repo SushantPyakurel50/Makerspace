@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "inventory",  # our app: models, business services, DTOs, API, GUI views
+    "chatbot",
 ]
 
 MIDDLEWARE = [
@@ -81,7 +82,8 @@ WSGI_APPLICATION = "makerspace_project.wsgi.application"
 # set DB_ENGINE=sqlite to fall back to SQLite. Set it to "oracle"
 # (default) to use the real backend for submission/demo.
 # -------------------------------------------------------------------
-DB_ENGINE = os.environ.get("DB_ENGINE", "oracle")
+# Change default to sqlite for local dev without Oracle installed
+DB_ENGINE = os.environ.get("DB_ENGINE", "sqlite")
 
 if DB_ENGINE == "oracle":
     DATABASES = {

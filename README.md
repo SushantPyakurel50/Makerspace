@@ -122,8 +122,31 @@ python manage.py runserver
 
 Then visit:
 - Web GUI: http://127.0.0.1:8000/
+- Forge AI Hub: http://127.0.0.1:8000/assistant/
 - REST API root: http://127.0.0.1:8000/api/
 - Django admin: http://127.0.0.1:8000/admin/
+
+## Forge AI Integration
+
+The app includes **Forge AI** (`chatbot/`), available both as a collapsible
+slide-over drawer (`Ctrl+K`) on every page and as a full-page workspace at
+`/assistant/`.
+
+- **Built-in Live-DB Engine (default, offline):** Answers queries directly
+  from the live Django ORM — equipment availability, specific machine lookups,
+  member bookings, overdue items & accrued late fees, open maintenance notes,
+  utilization stats, safety checklists, and project-to-tool recommendations.
+- **Optional Generative LLM Mode (zero extra pip installs):** Uses Python's
+  stdlib `urllib.request` grounded with a live snapshot of the makerspace
+  database. Set either environment variable before starting Django:
+  - `GEMINI_API_KEY` (optional `GEMINI_MODEL`, default `gemini-2.5-flash`)
+  - `OPENAI_API_KEY` (optional `OPENAI_BASE_URL` and `OPENAI_MODEL`, default `gpt-4o-mini`)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/assistant/` | Full-page Forge AI Hub workspace |
+| GET | `/chat/api/status/` | Active AI engine metadata & live workshop pulse |
+| POST | `/chat/api/chat/` | CSRF-protected AI chat endpoint (returns `reply`, `actions`, `suggestions`) |
 
 ## API summary
 

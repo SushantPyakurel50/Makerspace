@@ -1,37 +1,140 @@
 {% extends "inventory/base.html" %}
-{% block title %}Equipment{% endblock %}
+{% load static %}
+{% block title %}Equipment Catalog{% endblock %}
 {% block content %}
-<div class="panel">
-  <div class="panel-header">
-    <div>
-      <div class="eyebrow">Table</div>
-      <h2>Equipment</h2>
-    </div>
-    <a class="btn" href="{% url 'equipment_new' %}">+ New Equipment</a>
+<div class="panel-header" style="border-bottom: 1px solid var(--line);">
+  <div>
+    <div class="eyebrow">Catalog · {{ available_count }} of {{ total_count }} ready to book</div>
+    <h1>Equipment</h1>
   </div>
-  {% if equipment_items %}
-  <table>
-    <tr><th>Name</th><th>Category</th><th>Serial #</th><th>Status</th><th>Replacement Cost</th><th></th></tr>
-    {% for e in equipment_items %}
-    <tr>
-      <td>{{ e.name }}</td>
-      <td>{{ e.category.category_name }}</td>
-      <td>{{ e.serial_number }}</td>
-      <td><span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span></td>
-      <td>${{ e.replacement_cost }}</td>
-      <td class="actions-row">
-        <a class="btn small secondary" href="{% url 'equipment_maintenance' e.equipment_id %}">Maintenance</a>
-        <a class="btn small secondary" href="{% url 'equipment_edit' e.equipment_id %}">Edit</a>
-        <form method="post" action="{% url 'equipment_delete' e.equipment_id %}" style="display:inline;" onsubmit="return confirm('Delete this equipment?');">
-          {% csrf_token %}
-          <button class="btn small danger" type="submit">Delete</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
-  {% else %}
-  <p class="empty">No equipment yet.</p>
-  {% endif %}
+  <div class="actions-row">
+    <button type="button" class="btn small secondary" id="view-toggle-btn">Table View</button>
+    <a class="btn small" href="{% url 'equipment_new' %}">+ Add Equipment</a>
+  </div>
 </div>
+
+<!-- NetMirror Filter Pills + Search -->
+<div class="pill-row" style="margin-bottom: 14px;">
+  <a class="pill {% if not selected_category and not selected_status %}active{% endif %}" href="{% url 'equipment_list' %}">All</a>
+  <a class="pill {% if selected_status == 'AVAILABLE' %}active{% endif %}" href="{% url 'equipment_list' %}?status=AVAILABLE{% if selected_category %}&category={{ selected_category }}{% endif %}">Available</a>
+  {% for c in categories %}
+  <a class="pill {% if selected_category == c.category_id|stringformat:'s' %}active{% endif %}" href="{% url 'equipment_list' %}?category={{ c.category_id }}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ c.category_name }}</a>
+  {% endfor %}
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="search" name="q" value="{{ search_query }}" placeholder="Search equipment name, serial #, or zone…">
+  <select name="category">
+    <option value="">All Zones</option>
+    {% for c in categories %}
+    <option value="{{ c.category_id }}" {% if selected_category == c.category_id|stringformat:"s" %}selected{% endif %}>{{ c.category_name }}</option>
+    {% endfor %}
+  </select>
+  <select name="status">
+    <option value="">All Statuses</option>
+    {% for val, label in status_choices %}
+    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn small" type="submit">Apply</button>
+  {% if search_query or selected_category or selected_status %}
+  <a class="btn small secondary" href="{% url 'equipment_list' %}">Reset</a>
+  {% endif %}
+</form>
+
+{% if equipment_items %}
+<!-- Cinematic Poster Grid View -->
+<div id="eq-cards-view" class="poster-grid">
+  {% for e in equipment_items %}
+  <article class="poster-card" onclick="ForgeModal.open({
+    id: '{{ e.equipment_id }}',
+    name: '{{ e.name|escapejs }}',
+    category: '{{ e.category.category_name|escapejs }}',
+    serial: '{{ e.serial_number|escapejs }}',
+    status: '{{ e.status }}',
+    statusLabel: '{{ e.get_status_display|escapejs }}',
+    cost: '{{ e.replacement_cost }}',
+    bookings: '{{ e.total_bookings }}',
+    image: '{% static e.image_path %}',
+    borrower: '{% if e.active_booking %}{{ e.active_booking.member.full_name|escapejs }}{% endif %}',
+    warning: '{{ e.open_maintenance_note|escapejs }}'
+  })">
+    <img src="{% static e.image_path %}" alt="{{ e.name }}">
+    <div class="poster-top">
+      {% if e.has_open_maintenance %}<span class="poster-tag warn">⚠ Repair Note</span>{% else %}<span class="poster-tag">{{ e.category.category_name }}</span>{% endif %}
+      <span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span>
+    </div>
+    <div class="poster-bottom">
+      <h3 class="poster-title">{{ e.name }}</h3>
+      <div class="poster-meta"><span>{{ e.serial_number }}</span><span>· ${{ e.replacement_cost }}</span><span>· {{ e.total_bookings }} use{{ e.total_bookings|pluralize }}</span></div>
+      <div class="poster-hover-actions">
+        {% if e.status == "AVAILABLE" %}
+        <a class="btn white small" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}" onclick="event.stopPropagation()">▶ Book</a>
+        {% endif %}
+        <button type="button" class="btn glass small" onclick="event.stopPropagation(); ForgeAI.open('Tell me about {{ e.name|escapejs }} status and safety rules')">✦ AI</button>
+        <a class="btn glass small" href="{% url 'equipment_edit' e.equipment_id %}" onclick="event.stopPropagation()">Edit</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<!-- Table Management View -->
+<div id="eq-table-view" class="panel" style="display:none;">
+  <div class="table-wrap">
+    <table>
+      <tr><th>Name</th><th>Zone</th><th>Serial #</th><th>Status</th><th>Value</th><th></th></tr>
+      {% for e in equipment_items %}
+      <tr>
+        <td>
+          <strong>{{ e.name }}</strong>
+          {% if e.open_maintenance_note %}<div style="font-size:12px; color:var(--warn);">⚠ {{ e.open_maintenance_note }}</div>{% endif %}
+        </td>
+        <td>{{ e.category.category_name }}</td>
+        <td class="mono">{{ e.serial_number }}</td>
+        <td><span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span></td>
+        <td class="mono">${{ e.replacement_cost }}</td>
+        <td class="actions-row">
+          {% if e.status == "AVAILABLE" %}
+          <a class="btn small white" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}">Book</a>
+          {% endif %}
+          <a class="btn small secondary" href="{% url 'equipment_maintenance' e.equipment_id %}">Log</a>
+          <a class="btn small secondary" href="{% url 'equipment_edit' e.equipment_id %}">Edit</a>
+          <form method="post" action="{% url 'equipment_delete' e.equipment_id %}" style="display:inline;" onsubmit="return confirm('Delete this equipment?');">
+            {% csrf_token %}
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="panel"><p class="empty">No equipment matches your filter. <a href="{% url 'equipment_list' %}" style="color:var(--acc);">Clear filters</a>.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var btn = document.getElementById('view-toggle-btn');
+  var cards = document.getElementById('eq-cards-view');
+  var table = document.getElementById('eq-table-view');
+  if (!btn || !cards || !table) return;
+  var mode = localStorage.getItem('forge_eq_view_nm') || 'cards';
+  function apply() {
+    var isTable = mode === 'table';
+    cards.style.display = isTable ? 'none' : 'grid';
+    table.style.display = isTable ? 'block' : 'none';
+    btn.textContent = isTable ? 'Poster View' : 'Table View';
+  }
+  btn.addEventListener('click', function () {
+    mode = mode === 'table' ? 'cards' : 'table';
+    localStorage.setItem('forge_eq_view_nm', mode);
+    apply();
+  });
+  apply();
+})();
+</script>
 {% endblock %}
