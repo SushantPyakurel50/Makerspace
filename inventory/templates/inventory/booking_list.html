@@ -23,7 +23,7 @@
         <td class="mono">{{ b.due_date|date:"M d, Y H:i" }}</td>
         <td class="mono">{{ b.return_date|date:"M d, Y H:i"|default:"—" }}</td>
         <td><span class="badge {{ b.status|lower }}">{{ b.get_status_display }}</span></td>
-        <td class="mono">${{ b.late_fee }}</td>
+        <td class="mono">Rs. {{ b.late_fee|floatformat:"0g" }}</td>
         <td class="actions-row">
           {% if b.status == "ACTIVE" or b.status == "OVERDUE" %}
           <form method="post" action="{% url 'booking_return' b.booking_id %}" style="display:inline;">

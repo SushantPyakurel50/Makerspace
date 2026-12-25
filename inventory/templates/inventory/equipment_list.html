@@ -66,7 +66,7 @@
     </div>
     <div class="poster-bottom">
       <h3 class="poster-title">{{ e.name }}</h3>
-      <div class="poster-meta"><span>{{ e.serial_number }}</span><span>· ${{ e.replacement_cost }}</span><span>· {{ e.total_bookings }} use{{ e.total_bookings|pluralize }}</span></div>
+      <div class="poster-meta"><span>{{ e.serial_number }}</span><span>· Rs. {{ e.replacement_cost|floatformat:"0g" }}</span><span>· {{ e.total_bookings }} use{{ e.total_bookings|pluralize }}</span></div>
       <div class="poster-hover-actions">
         {% if e.status == "AVAILABLE" %}
         <a class="btn white small" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}" onclick="event.stopPropagation()">▶ Book</a>
@@ -93,7 +93,7 @@
         <td>{{ e.category.category_name }}</td>
         <td class="mono">{{ e.serial_number }}</td>
         <td><span class="badge {{ e.status|lower }}">{{ e.get_status_display }}</span></td>
-        <td class="mono">${{ e.replacement_cost }}</td>
+        <td class="mono">Rs. {{ e.replacement_cost|floatformat:"0g" }}</td>
         <td class="actions-row">
           {% if e.status == "AVAILABLE" %}
           <a class="btn small white" href="{% url 'booking_new' %}?equipment={{ e.equipment_id }}">Book</a>

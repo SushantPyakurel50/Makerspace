@@ -16,11 +16,11 @@
       <div class="label">Overdue Items</div>
     </div>
     <div class="stat">
-      <div class="num">${{ total_est_fees }}</div>
+      <div class="num">Rs. {{ total_est_fees|floatformat:"0g" }}</div>
       <div class="label">Est. Accrued Fees</div>
     </div>
     <div class="stat">
-      <div class="num">${{ late_fee_per_day }}</div>
+      <div class="num">Rs. {{ late_fee_per_day|floatformat:"0g" }}</div>
       <div class="label">Rate Per Day</div>
     </div>
   </div>
@@ -37,7 +37,7 @@
         <td>{{ r.category_name }}</td>
         <td class="mono">{{ r.due_date|date:"M d, Y H:i" }}</td>
         <td><span class="badge overdue">{{ r.days_overdue }} day{{ r.days_overdue|pluralize }}</span></td>
-        <td class="mono" style="color:var(--danger);">${{ r.estimated_fee }}</td>
+        <td class="mono" style="color:var(--danger);">Rs. {{ r.estimated_fee|floatformat:"0g" }}</td>
       </tr>
       {% endfor %}
     </table>

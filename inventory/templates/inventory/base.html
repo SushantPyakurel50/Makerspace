@@ -22,13 +22,13 @@
     --text-soft: #D4D4D4;
     --mute: #A3A3A3;
     --dim: #737373;
-    --acc: #E50914;
-    --acc-hover: #F6121D;
-    --acc-soft: rgba(229, 9, 20, 0.15);
-    --accink: #FFFFFF;
+    --acc: #38BDF8;
+    --acc-hover: #7DD3FC;
+    --acc-soft: rgba(56, 189, 248, 0.15);
+    --accink: #071923;
     --ok: #46D369;
     --warn: #F5B942;
-    --danger: #E50914;
+    --danger: #38BDF8;
     --display: 'Bebas Neue', 'Inter', sans-serif;
     --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
@@ -85,7 +85,7 @@
     line-height: 1;
     display: flex; align-items: center; gap: 6px;
     white-space: nowrap;
-    text-shadow: 0 2px 14px rgba(229, 9, 20, 0.35);
+    text-shadow: 0 2px 14px rgba(56, 189, 248, 0.35);
   }
   .brand span {
     font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em;
@@ -132,13 +132,14 @@
   }
   .nav-icon-btn:hover { background: rgba(255,255,255,.16); }
   .nav-ai-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 14px; border-radius: 4px;
-    background: var(--acc); color: #fff; font-size: 13px; font-weight: 700;
-    border: none; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0; border-radius: 50%;
+    background: var(--acc); color: var(--accink); font-size: 16px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,.22); cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
     transition: background .18s, transform .15s;
   }
-  .nav-ai-pill:hover { background: var(--acc-hover); transform: translateY(-1px); }
+  .nav-ai-pill:hover { background: var(--acc-hover); transform: scale(1.06); }
 
   main { flex: 1; width: 100%; }
   main.page-container {
@@ -158,7 +159,7 @@
     border-left: 4px solid; backdrop-filter: blur(12px);
   }
   .flash-wrap li.success { background: rgba(20, 42, 26, 0.94); color: #A6F4BC; border-left-color: var(--ok); }
-  .flash-wrap li.error { background: rgba(54, 16, 18, 0.94); color: #FFB3B8; border-left-color: var(--acc); }
+  .flash-wrap li.error { background: rgba(12, 34, 48, 0.94); color: #BAE6FD; border-left-color: var(--acc); }
 
   /* Common typography & surfaces */
   .eyebrow, .mono { font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: .07em; text-transform: uppercase; }
@@ -180,12 +181,12 @@
     margin: 4px 0 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.15; letter-spacing: -.02em; font-weight: 700;
   }
 
-  /* Buttons — Netflix / NetMirror solid white, glass gray, red accent */
+  /* Buttons — Netflix / NetMirror solid white, glass gray, sky blue accent */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     font: 600 13.5px var(--sans); padding: 10px 20px;
     border: 1px solid transparent; border-radius: 5px;
-    background: var(--acc); color: #FFFFFF; cursor: pointer;
+    background: var(--acc); color: var(--accink); cursor: pointer;
     transition: background .16s, transform .14s, opacity .16s;
     white-space: nowrap;
   }
@@ -198,14 +199,14 @@
   }
   .btn.glass:hover, .btn.secondary:hover { background: rgba(109, 109, 110, 0.7); }
   .btn.ai-btn {
-    background: rgba(229, 9, 20, 0.14); color: #FF9EA4;
-    border-color: rgba(229, 9, 20, 0.45);
+    background: rgba(56, 189, 248, 0.14); color: #BAE6FD;
+    border-color: rgba(56, 189, 248, 0.45);
   }
-  .btn.ai-btn:hover { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .btn.ai-btn:hover { background: var(--acc); color: var(--accink); border-color: var(--acc); }
   .btn.danger {
-    background: transparent; color: #FF7B82; border-color: rgba(229, 9, 20, 0.55);
+    background: transparent; color: #7DD3FC; border-color: rgba(56, 189, 248, 0.55);
   }
-  .btn.danger:hover { background: var(--acc); color: #fff; border-color: var(--acc); }
+  .btn.danger:hover { background: var(--acc); color: var(--accink); border-color: var(--acc); }
   .btn.small { padding: 6px 12px; font-size: 12px; border-radius: 4px; }
 
   /* Status badges */
@@ -216,9 +217,9 @@
   }
   .badge.available, .badge.returned, .badge.active { background: rgba(70, 211, 105, 0.18); color: #6CE88B; border: 1px solid rgba(70,211,105,.45); }
   .badge.booked { background: rgba(245, 185, 66, 0.18); color: #FFD06E; border: 1px solid rgba(245,185,66,.45); }
-  .badge.maintenance, .badge.overdue { background: rgba(229, 9, 20, 0.22); color: #FF8E95; border: 1px solid rgba(229,9,20,.55); }
+  .badge.maintenance, .badge.overdue { background: rgba(56, 189, 248, 0.2); color: #BAE6FD; border: 1px solid rgba(56,189,248,.55); }
   .badge.cancelled, .badge.retired { background: rgba(163, 163, 163, 0.16); color: #D4D4D4; border: 1px solid rgba(163,163,163,.35); }
-  .badge.engine { background: rgba(229,9,20,.16); color: #FF9EA4; border: 1px solid rgba(229,9,20,.4); }
+  .badge.engine { background: rgba(56,189,248,.14); color: #BAE6FD; border: 1px solid rgba(56,189,248,.4); }
   .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); display: inline-block; }
 
   /* Stat Grid */
@@ -227,7 +228,7 @@
     background: #1D1D1D; border: 1px solid var(--line); border-radius: var(--radius);
     padding: 18px 20px; transition: border-color .18s;
   }
-  .stat:hover { border-color: rgba(229,9,20,.5); }
+  .stat:hover { border-color: rgba(56,189,248,.5); }
   .stat .num { font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; color: #fff; }
   .stat .num.ok { color: var(--ok); }
   .stat .num.danger { color: var(--acc); }
@@ -277,7 +278,7 @@
     background: rgba(0,0,0,.68); color: #fff; border: 1px solid rgba(255,255,255,.16);
     backdrop-filter: blur(6px);
   }
-  .poster-tag.warn { background: rgba(229, 9, 20, 0.9); border-color: transparent; }
+  .poster-tag.warn { background: rgba(56, 189, 248, 0.92); color: var(--accink); border-color: transparent; }
   .poster-bottom {
     position: absolute; left: 12px; right: 12px; bottom: 11px; z-index: 2;
   }
@@ -328,7 +329,7 @@
 
   /* Progress bars (reports) */
   .progress { height: 7px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; min-width: 90px; }
-  .progress > span { display: block; height: 100%; background: linear-gradient(90deg, #E50914, #FF5A5F); border-radius: 99px; }
+  .progress > span { display: block; height: 100%; background: linear-gradient(90deg, #38BDF8, #7DD3FC); border-radius: 99px; }
 
   /* Tables */
   .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -347,7 +348,7 @@
   }
   form input:focus, form select:focus, form textarea:focus { border-color: var(--acc); }
   .helptext, form .helptext { color: var(--mute); font-size: 12px; display: block; margin-top: 4px; }
-  .errorlist { list-style: none; padding: 0; margin: 4px 0; color: #FF7B82; font-size: 13px; }
+  .errorlist { list-style: none; padding: 0; margin: 4px 0; color: #7DD3FC; font-size: 13px; }
   .form-hint {
     padding: 12px 14px; border-radius: 6px; margin-bottom: 18px;
     background: var(--acc-soft); border-left: 3px solid var(--acc);
@@ -376,7 +377,7 @@
   .ai-msg-text li { margin: 4px 0; }
   .ai-msg-text code {
     font: 500 11.5px var(--mono); background: rgba(255,255,255,.12);
-    padding: 1px 5px; border-radius: 3px; color: #FF9EA4;
+    padding: 1px 5px; border-radius: 3px; color: #BAE6FD;
   }
   .ai-actions-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .ai-action-link {
@@ -385,8 +386,8 @@
     border: 1px solid rgba(255,255,255,.22); color: #fff; background: rgba(255,255,255,.08);
     transition: background .15s, border-color .15s;
   }
-  .ai-action-link.primary { background: var(--acc); color: #fff; border-color: var(--acc); }
-  .ai-action-link:hover { background: var(--acc-hover); border-color: var(--acc-hover); }
+  .ai-action-link.primary { background: var(--acc); color: var(--accink); border-color: var(--acc); }
+  .ai-action-link:hover { background: var(--acc-hover); color: var(--accink); border-color: var(--acc-hover); }
 
   /* Footer */
   footer {
@@ -430,7 +431,7 @@
     background: rgba(24,24,24,.88); color: #fff; border: 1px solid rgba(255,255,255,.22);
     font-size: 16px; cursor: pointer; display: grid; place-items: center;
   }
-  .modal-close:hover { background: var(--acc); border-color: var(--acc); }
+  .modal-close:hover { background: var(--acc); color: var(--accink); border-color: var(--acc); }
   .modal-hero-content {
     position: absolute; left: 26px; right: 26px; bottom: 20px; z-index: 3;
   }
@@ -442,14 +443,14 @@
   /* Floating AI Drawer */
   #forge-ai-fab {
     position: fixed; right: 22px; bottom: 22px; z-index: 60;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 12px 18px; border-radius: 99px;
-    background: var(--acc); color: #fff; border: 1px solid rgba(255,255,255,.22);
-    font: 700 13.5px var(--sans); cursor: pointer;
-    box-shadow: 0 10px 30px rgba(229, 9, 20, 0.45), 0 4px 12px rgba(0, 0, 0, 0.65);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 42px; height: 42px; padding: 0; border-radius: 50%;
+    background: var(--acc); color: var(--accink); border: 1px solid rgba(255,255,255,.25);
+    font: 700 18px var(--sans); cursor: pointer;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4), 0 4px 12px rgba(0, 0, 0, 0.65);
     transition: transform .18s, background .18s;
   }
-  #forge-ai-fab:hover { transform: translateY(-2px); background: var(--acc-hover); }
+  #forge-ai-fab:hover { transform: scale(1.08); background: var(--acc-hover); }
   #forge-ai-fab kbd { font: 600 10px var(--mono); background: rgba(0,0,0,.28); padding: 2px 6px; border-radius: 4px; }
 
   #forge-ai-backdrop {
@@ -482,7 +483,7 @@
   #drawer-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .ai-bubble { padding: 11px 14px; border-radius: 10px; max-width: 90%; font-size: 13.5px; line-height: 1.5; word-wrap: break-word; }
   .ai-bubble.bot { align-self: flex-start; background: #232323; border: 1px solid rgba(255,255,255,.1); color: #F5F5F5; border-bottom-left-radius: 3px; }
-  .ai-bubble.user { align-self: flex-end; background: var(--acc); color: #fff; font-weight: 500; border-bottom-right-radius: 3px; }
+  .ai-bubble.user { align-self: flex-end; background: var(--acc); color: var(--accink); font-weight: 500; border-bottom-right-radius: 3px; }
   .ai-note { font: 400 11px var(--mono); color: var(--warn); margin-top: 6px; }
   #drawer-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
   .drawer-input-wrap {
@@ -500,7 +501,7 @@
     font: 400 13.5px var(--sans); outline: none; padding: 6px 0;
   }
   .ai-send-btn {
-    background: var(--acc); color: #fff; border: none;
+    background: var(--acc); color: var(--accink); border: none;
     width: 34px; height: 34px; border-radius: 4px; cursor: pointer;
     font-weight: 800; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
     flex-shrink: 0;
@@ -553,7 +554,7 @@
 <header class="top" id="site-header">
   <div class="nav-inner">
     <div class="nav-left">
-      <a class="brand" href="{% url 'dashboard' %}">FORGE <span>LAB</span></a>
+      <a class="brand" href="{% url 'dashboard' %}"><em style="font-style:normal; font-family:var(--sans); font-weight:800; font-size:0.86em; letter-spacing:0;">i</em>FORGE <span>LAB</span></a>
       <nav class="tabs" aria-label="Main navigation">
         <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>Home</a>
         <a href="{% url 'equipment_list' %}" {% if 'equipment' in request.resolver_match.url_name %}class="active"{% endif %}>Equipment</a>
@@ -572,7 +573,7 @@
       <a href="{% url 'report_overdue' %}" class="nav-icon-btn" title="Overdue alerts" aria-label="Overdue alerts">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
       </a>
-      <a href="{% url 'assistant' %}" class="nav-ai-pill">✦ Forge AI</a>
+      <a href="{% url 'assistant' %}" class="nav-ai-pill" title="Forge AI Assistant" aria-label="Forge AI Assistant">✦</a>
     </div>
   </div>
 </header>
@@ -662,10 +663,7 @@
 
 {% if request.resolver_match.url_name != 'assistant' %}
 <!-- Collapsible Global Forge AI Drawer -->
-<button id="forge-ai-fab" type="button" aria-label="Open Forge AI Assistant" onclick="ForgeAI.open()">
-  <span>✦ Forge AI</span>
-  <kbd>Ctrl+K</kbd>
-</button>
+<button id="forge-ai-fab" type="button" title="Open Forge AI (Ctrl+K)" aria-label="Open Forge AI Assistant" onclick="ForgeAI.open()">✦</button>
 <div id="forge-ai-backdrop" onclick="ForgeAI.close()"></div>
 <aside id="forge-ai-drawer" aria-label="Forge AI Assistant" aria-hidden="true">
   <div class="drawer-header">
@@ -687,7 +685,7 @@
       <button type="button" id="drawer-send" class="ai-send-btn" aria-label="Send message">↑</button>
     </div>
     <div style="font: 400 10.5px var(--mono); color: var(--mute); text-align: center;">
-      Live workshop AI · <a href="{% url 'assistant' %}" style="color:#FF8E95;">Open AI Hub →</a>
+      Live workshop AI · <a href="{% url 'assistant' %}" style="color:var(--acc);">Open AI Hub →</a>
     </div>
   </div>
 </aside>
@@ -717,7 +715,7 @@ window.ForgeModal = (function () {
     document.getElementById('modal-title').textContent = data.name || 'Equipment';
     document.getElementById('modal-category').textContent = data.category || '';
     document.getElementById('modal-serial').textContent = data.serial || '—';
-    document.getElementById('modal-cost').textContent = data.cost ? '$' + data.cost : '—';
+    document.getElementById('modal-cost').textContent = data.cost ? 'Rs. ' + Number(data.cost).toLocaleString('en-IN') : '—';
     document.getElementById('modal-bookings').textContent = data.bookings || '0';
     document.getElementById('modal-borrower').textContent = data.borrower || (data.status === 'AVAILABLE' ? 'None (Ready)' : '—');
     var badge = document.getElementById('modal-badge');

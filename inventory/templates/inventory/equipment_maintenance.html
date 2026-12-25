@@ -27,7 +27,7 @@
           <span class="badge maintenance">Open</span>
           {% endif %}
         </td>
-        <td class="mono">{% if r.cost %}${{ r.cost }}{% else %}—{% endif %}</td>
+        <td class="mono">{% if r.cost %}Rs. {{ r.cost|floatformat:"0g" }}{% else %}—{% endif %}</td>
       </tr>
       {% endfor %}
     </table>

@@ -18,7 +18,7 @@
   }
   .ai-hub-chat {
     background: var(--card);
-    border: 1px solid rgba(229, 9, 20, 0.28);
+    border: 1px solid rgba(56, 189, 248, 0.28);
     border-radius: var(--radius-lg);
     display: flex; flex-direction: column;
     overflow: hidden;
@@ -61,10 +61,10 @@
   .mini-stat strong { display: block; font-size: 20px; color: var(--acc); line-height: 1.1; }
   .mini-stat span { font: 500 10.5px var(--mono); text-transform: uppercase; color: var(--mute); }
   .engine-box {
-    background: var(--acc-soft); border: 1px solid rgba(229,9,20,.35);
+    background: var(--acc-soft); border: 1px solid rgba(56,189,248,.35);
     border-radius: 8px; padding: 12px; font-size: 12.5px; color: var(--text-soft);
   }
-  .engine-box strong { color: #FF9EA4; display: block; margin-bottom: 4px; }
+  .engine-box strong { color: #BAE6FD; display: block; margin-bottom: 4px; }
   .engine-box code { color: var(--text); background: rgba(255,255,255,.08); padding: 1px 4px; border-radius: 4px; font-family: var(--mono); font-size: 11px; }
   @media (max-width: 960px) {
     .ai-hub-grid { grid-template-columns: 1fr; }
@@ -89,9 +89,10 @@
     <div>
       <div class="eyebrow" style="margin-bottom:8px;">Project Tool Planner</div>
       <div class="prompt-list">
+        <button type="button" class="prompt-btn" onclick="hubSend('I want to make hand-hammered singing bowls in Patan style')">Patan singing bowl craft</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('Recommend tools for Dhaka weaving and hemp bags')">Dhaka weaving &amp; hemp bags</button>
+        <button type="button" class="prompt-btn" onclick="hubSend('What do I need for Lokta paper journals and Dona plates?')">Lokta paper &amp; Dona plates</button>
         <button type="button" class="prompt-btn" onclick="hubSend('I want to build an LED desk lamp with a wooden base and 3D printed shade')">LED desk lamp + wood base</button>
-        <button type="button" class="prompt-btn" onclick="hubSend('Recommend tools for an Arduino sensor enclosure project')">Arduino sensor enclosure</button>
-        <button type="button" class="prompt-btn" onclick="hubSend('What tools do I need to make a custom wooden bookshelf?')">Custom wooden bookshelf</button>
       </div>
     </div>
 
@@ -125,7 +126,7 @@
           <strong style="font-size:17px; color:#FFFFFF;">Forge AI Assistant</strong>
           <span class="badge engine" id="hub-engine-badge">{{ engine.label }}</span>
         </div>
-        <div class="mono" style="margin-top:2px; font-size:11px;">Connected to {{ stats.total_equipment }} machines · {{ stats.members }} members · ${{ stats.late_fee_per_day }}/day late fee</div>
+        <div class="mono" style="margin-top:2px; font-size:11px;">Connected to {{ stats.total_equipment }} machines · {{ stats.members }} members · Rs. {{ stats.late_fee_per_day|floatformat:"0g" }}/day late fee</div>
       </div>
       <div class="actions-row">
         <a class="btn small secondary" href="{% url 'booking_new' %}">+ New Booking</a>

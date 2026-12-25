@@ -39,11 +39,25 @@ SAFETY_GUIDES = {
         "- Confirm the first layer adheres cleanly before leaving the printer running."
     ),
     "woodworking": (
-        "**Woodworking & Table Saw Safety:**\n"
+        "**Woodworking, Newari Carving & Table Saw Safety:**\n"
         "- Always wear ANSI-rated safety glasses and hearing protection.\n"
         "- Remove rings, watches, dangling lanyards, and tie back long hair; no loose sleeves or gloves near spinning blades.\n"
         "- Use push sticks and featherboards on table saws — never reach past the blade guard.\n"
+        "- Keep chisels sharp and always carve away from your hands and body.\n"
         "- Connect dust extraction before cutting and clear offcuts only after the blade fully stops."
+    ),
+    "metalwork": (
+        "**Metalwork & Singing Bowl Casting Safety (Patan Spec):**\n"
+        "- Wear heat-resistant leather gloves, safety visor, apron, and closed-toe boots near the lost-wax furnace.\n"
+        "- Never bring water or damp molds anywhere near molten bronze or brass.\n"
+        "- Ensure fume ventilation is running before melting metal or acid-etching brass.\n"
+        "- Use hearing protection when hand-hammering singing bowls on the anvil."
+    ),
+    "textiles": (
+        "**Textiles, Loom & Sewing Safety:**\n"
+        "- Keep fingers and loose scarves clear of heavy-duty sewing needles and loom shuttles.\n"
+        "- Always use needle guards and thimbles when working with felt needle-punch kits.\n"
+        "- Wear a dust mask when processing dry raw Chyangra Pashmina, felt, or hemp fibers."
     ),
     "electronics": (
         "**Electronics & Soldering Safety:**\n"
@@ -80,12 +94,44 @@ PROJECT_TOOL_RULES = [
         "safety_key": "3d printing",
     },
     {
-        "keywords": ["wood", "shelf", "table", "chair", "box", "frame", "lamp", "base", "sign", "desk", "stand", "cabinet", "furniture", "cut", "plywood", "plank", "board", "saw", "carpentry"],
-        "category_hints": ["wood", "carpentry", "lumber"],
-        "equip_hints": ["saw", "dewalt", "sander", "drill", "router", "planner"],
-        "label": "Woodworking & Structural Builds",
-        "tip": "Measure twice, test cuts on scrap wood, and sand progressively (80 -> 120 -> 220 grit) before applying finish.",
+        "keywords": ["wood", "shelf", "table", "chair", "box", "frame", "lamp", "base", "sign", "desk", "stand", "cabinet", "furniture", "cut", "plywood", "plank", "board", "saw", "carpentry", "carving", "newari", "chisel", "bamboo", "cnc", "laser"],
+        "category_hints": ["wood", "carpentry", "lumber", "laser", "cnc"],
+        "equip_hints": ["saw", "dewalt", "sander", "drill", "router", "chisel", "carving", "xtool", "cnc", "bamboo"],
+        "label": "Woodworking, Newari Carving & CNC/Laser",
+        "tip": "Measure twice, test cuts/engravings on scrap wood or bamboo, and sand progressively (80 -> 120 -> 220 grit) before applying finish.",
         "safety_key": "woodworking",
+    },
+    {
+        "keywords": ["dhaka", "pashmina", "shawl", "topi", "felt", "hemp", "allo", "bag", "textile", "loom", "weave", "weaving", "sewing", "fabric", "garment", "handloom", "wool"],
+        "category_hints": ["textile", "handloom", "dhaka", "pashmina"],
+        "equip_hints": ["loom", "dhaka", "pashmina", "spinning", "felt", "hemp", "sewing"],
+        "label": "Nepali Textiles & Handloom SMEs",
+        "tip": "Pre-tension warp threads evenly for crisp Dhaka patterns; use heavy-duty needles when stitching wild Himalayan hemp/allo bags.",
+        "safety_key": "textiles",
+    },
+    {
+        "keywords": ["singing bowl", "bowl", "brass", "bronze", "copper", "metal", "cast", "casting", "lost-wax", "statue", "patan", "engrave", "etch", "bell", "anvil"],
+        "category_hints": ["metal", "singing bowl"],
+        "equip_hints": ["lost-wax", "furnace", "singing bowl", "anvil", "brass", "engraving"],
+        "label": "Metalwork & Singing Bowls (Patan Craft)",
+        "tip": "Preheat investment molds completely before pouring molten bronze; tune singing bowls gradually by checking harmonic pitch between hammer passes.",
+        "safety_key": "metalwork",
+    },
+    {
+        "keywords": ["lokta", "paper", "journal", "notebook", "packaging", "dona", "plate", "bookbinding", "pottery", "clay", "terracotta", "ceramic", "kiln", "bhaktapur", "vase", "planter", "wheel"],
+        "category_hints": ["lokta", "paper", "pottery", "ceramic", "eco"],
+        "equip_hints": ["lokta", "deckle", "dona", "bookbinding", "pottery", "wheel", "kiln"],
+        "label": "Lokta Paper, Eco Packaging & Bhaktapur Pottery",
+        "tip": "Dry Lokta sheets flat in direct sun on screening frames; always bisque-fire clay completely dry before glazing to prevent kiln cracks.",
+        "safety_key": "general",
+    },
+    {
+        "keywords": ["spice", "turmeric", "masala", "coffee", "tea", "agro", "food", "pouch", "seal", "grind", "grinder", "pulverizer"],
+        "category_hints": ["agro", "packaging"],
+        "equip_hints": ["spice", "pulverizer", "pouch", "heat-seal"],
+        "label": "Agro-Processing & SME Packaging",
+        "tip": "Ensure spices are fully dry before running the pulverizer, and verify heat-seal pouch temperature on a test sachet first.",
+        "safety_key": "general",
     },
 ]
 
@@ -212,7 +258,7 @@ def _format_context_for_llm(ctx: dict[str, Any]) -> str:
     lines = [
         "You are Forge AI, the helpful, concise, safety-conscious assistant for The Forge Makerspace Equipment Booking System.",
         f"Current UTC time: {ctx['now'].strftime('%Y-%m-%d %H:%M UTC')}.",
-        f"Late fee policy: ${ctx['late_fee_per_day']}/day for overdue returns. Returning equipment triggers background late-fee calculation and restores status to AVAILABLE.",
+        f"Late fee policy: Rs. {ctx['late_fee_per_day']}/day for overdue returns. All prices and replacement values are in Nepali Rupees (Rs. / NPR). Returning equipment triggers background late-fee calculation and restores status to AVAILABLE.",
         "Website routes you may suggest: Dashboard (/), Equipment (/equipment/), Book Equipment (/bookings/new/), Bookings (/bookings/), Members (/members/), Categories (/categories/), Maintenance (/maintenance/), Log Issue (/maintenance/new/), Overdue Report (/reports/overdue/), Utilization Report (/reports/utilization/).",
         "",
         f"WORKSHOP SUMMARY: {len(ctx['members'])} members, {len(ctx['categories'])} categories, "
@@ -233,7 +279,7 @@ def _format_context_for_llm(ctx: dict[str, Any]) -> str:
             extra += f" | OPEN MAINTENANCE NOTE: {descs}"
         lines.append(
             f"- [ID {e.equipment_id}] {e.name} | Category: {e.category.category_name} | "
-            f"Serial: {e.serial_number} | Status: {e.status} | Replacement: ${e.replacement_cost}{extra}"
+            f"Serial: {e.serial_number} | Status: {e.status} | Replacement: Rs. {e.replacement_cost}{extra}"
         )
 
     lines.append("\nOVERDUE BOOKINGS:")
@@ -242,7 +288,7 @@ def _format_context_for_llm(ctx: dict[str, Any]) -> str:
             lines.append(
                 f"- Booking #{r['booking_id']}: {r['equipment_name']} ({r['category_name']}) "
                 f"by {r['member_name']} ({r['member_email']}), {r['days_overdue']} day(s) overdue, "
-                f"est. late fee ${r['estimated_fee']}"
+                f"est. late fee Rs. {r['estimated_fee']}"
             )
     else:
         lines.append("- None")
@@ -258,7 +304,7 @@ def _format_context_for_llm(ctx: dict[str, Any]) -> str:
     for r in ctx["utilization_rows"][:6]:
         lines.append(
             f"- {r['equipment_name']} ({r['category_name']}): {r['total_bookings']} booking(s), "
-            f"{r['late_returns']} late return(s), ${r['total_late_fees']} fees"
+            f"{r['late_returns']} late return(s), Rs. {r['total_late_fees']} fees"
         )
 
     lines.append(
@@ -454,9 +500,9 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
     is_project_intent = any(
         phrase in low
         for phrase in [
-            "build", "make a", "making", "create", "project", "recommend", "suggest tool",
+            "build", "make", "making", "create", "project", "recommend", "suggest tool",
             "which tool", "what tool", "diy", "want to make", "planning to", "fabricate",
-            "design a", "craft",
+            "design a", "craft", "what do i need",
         ]
     )
     matched_rules = [
@@ -515,8 +561,12 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
             parts.append(SAFETY_GUIDES["woodworking"])
         if any(k in low for k in ["solder", "hakko", "electronic", "pcb", "circuit", "iron", "wire"]):
             parts.append(SAFETY_GUIDES["electronics"])
+        if any(k in low for k in ["metal", "singing bowl", "bronze", "brass", "casting", "furnace", "patan", "anvil"]):
+            parts.append(SAFETY_GUIDES["metalwork"])
+        if any(k in low for k in ["textile", "loom", "dhaka", "pashmina", "felt", "hemp", "sewing"]):
+            parts.append(SAFETY_GUIDES["textiles"])
         if not parts:
-            parts = [SAFETY_GUIDES["general"], SAFETY_GUIDES["3d printing"], SAFETY_GUIDES["woodworking"], SAFETY_GUIDES["electronics"]]
+            parts = [SAFETY_GUIDES["general"], SAFETY_GUIDES["3d printing"], SAFETY_GUIDES["woodworking"], SAFETY_GUIDES["electronics"], SAFETY_GUIDES["metalwork"], SAFETY_GUIDES["textiles"]]
         return {
             "reply": "\n\n".join(parts),
             "actions": [
@@ -531,24 +581,24 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
         }
 
     # 4. Overdue / Late Fees
-    if any(k in low for k in ["overdue", "late fee", "late return", "fine", "penalty", "past due", "late"]):
+    if re.search(r"\b(overdue|late\s+fee|late\s+fees|late\s+return|late\s+returns|late|fine|fines|penalty|past\s+due)\b", low):
         rows = ctx["overdue_rows"]
         rate = ctx["late_fee_per_day"]
         if not rows:
             reply = (
                 f"Great news — **no bookings are overdue right now!**\n\n"
-                f"**Policy:** Late returns accrue **${rate}/day**. When an item is returned, "
+                f"**Policy:** Late returns accrue **Rs. {rate}/day**. When an item is returned, "
                 f"our background worker automatically computes the late fee and returns the machine to `AVAILABLE`."
             )
         else:
             lines = [
-                f"There are currently **{len(rows)} overdue booking(s)** (late fee rate: **${rate}/day**, "
-                f"estimated accrued total: **${ctx['total_est_late_fees']}**):\n"
+                f"There are currently **{len(rows)} overdue booking(s)** (late fee rate: **Rs. {rate}/day**, "
+                f"estimated accrued total: **Rs. {ctx['total_est_late_fees']}**):\n"
             ]
             for r in rows:
                 lines.append(
                     f"- **{r['equipment_name']}** ({r['category_name']}) — **{r['member_name']}** "
-                    f"(`{r['member_email']}`) · **{r['days_overdue']} day(s) overdue** · Est. fee: **${r['estimated_fee']}**"
+                    f"(`{r['member_email']}`) · **{r['days_overdue']} day(s) overdue** · Est. fee: **Rs. {r['estimated_fee']}**"
                 )
             lines.append(
                 f"\n*Note:* Returning an item marks it `RETURNED` immediately while the background worker calculates the exact final fee and frees the equipment."
@@ -607,13 +657,13 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
             f"- **Bookings:** {ctx['total_bookings']} total · **{len(ctx['active_bookings'])} active/overdue** · "
             f"**{len(ctx['overdue_rows'])} overdue now**",
             f"- **Open Maintenance Notes:** {len(ctx['open_maintenance'])}",
-            f"- **Late Fees:** ${ctx['total_collected_fees']} collected · ${ctx['total_est_late_fees']} est. accrued",
+            f"- **Late Fees:** Rs. {ctx['total_collected_fees']} collected · Rs. {ctx['total_est_late_fees']} est. accrued",
             "\n**Equipment Utilization Breakdown:**",
         ]
         for r in ctx["utilization_rows"]:
             lines.append(
                 f"- **{r['equipment_name']}** ({r['category_name']}): "
-                f"**{r['total_bookings']}** booking(s), {r['late_returns']} late, ${r['total_late_fees']} fees"
+                f"**{r['total_bookings']}** booking(s), {r['late_returns']} late, Rs. {r['total_late_fees']} fees"
             )
         return {
             "reply": "\n".join(lines),
@@ -670,7 +720,7 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
             lines.append(f"**{e.name}** (`{e.serial_number}`)")
             lines.append(f"- **Status:** {e.get_status_display()}")
             lines.append(f"- **Category:** {e.category.category_name}")
-            lines.append(f"- **Replacement Cost:** ${e.replacement_cost}")
+            lines.append(f"- **Replacement Cost:** Rs. {e.replacement_cost}")
             lines.append(f"- **Purchased:** {e.purchase_date.strftime('%b %d, %Y')}")
             if e.equipment_id in ctx["active_by_equip"]:
                 b = ctx["active_by_equip"][e.equipment_id]
@@ -704,7 +754,7 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
             "**How Booking Works at The Forge:**\n",
             "1. Open **Bookings → + New Booking** (or click **Book** on any available machine in **Equipment**).",
             "2. Select the **Member**, an **AVAILABLE** machine, and a **Due Date**.",
-            "3. To **Return**, click **Return** on the Bookings page — our background worker calculates any late fee (**$"
+            "3. To **Return**, click **Return** on the Bookings page — our background worker calculates any late fee (**Rs. "
             + str(ctx["late_fee_per_day"]) + "/day**) and flips the machine back to `AVAILABLE`.",
             "4. Only `ACTIVE` bookings can be **Cancelled** (which immediately releases the equipment).",
             f"\n**Live Active/Overdue Bookings ({len(active)}):**",
@@ -836,7 +886,7 @@ def _local_reply(user_message: str, ctx: dict[str, Any]) -> dict[str, Any]:
             f"I searched the live Forge database for *\"{raw}\"* and didn't find an exact match — "
             f"here's what I can help with right away:\n\n"
             f"- **Live Availability:** {len(ctx['available_items'])} of {len(ctx['equipment'])} items ready to book\n"
-            f"- **Overdue & Fees:** {len(ctx['overdue_rows'])} overdue booking(s) (${ctx['late_fee_per_day']}/day policy)\n"
+            f"- **Overdue & Fees:** {len(ctx['overdue_rows'])} overdue booking(s) (Rs. {ctx['late_fee_per_day']}/day policy)\n"
             f"- **Maintenance:** {len(ctx['open_maintenance'])} open repair note(s)\n"
             f"- **Project Planning:** Tell me what you want to build and I'll recommend tools & safety gear!\n\n"
             f"*(Tip: Set `GEMINI_API_KEY` or `OPENAI_API_KEY` in the server environment to upgrade from the built-in Live-DB engine to full generative LLM responses.)*"

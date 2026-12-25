@@ -38,13 +38,19 @@ def _equipment_image_path(item: Equipment) -> str:
     """Assign a cohesive cinematic studio image based on item name or category."""
     name_l = item.name.lower()
     cat_l = item.category.category_name.lower()
+    if any(k in name_l or k in cat_l for k in ["dhaka", "pashmina", "felt", "hemp", "allo", "textile", "handloom", "loom", "sewing"]):
+        return "images/hero-forge.jpg"
+    if any(k in name_l or k in cat_l for k in ["singing bowl", "lost-wax", "casting", "brass", "bronze", "metal", "anvil", "patan"]):
+        return "images/cat-metal.jpg"
+    if any(k in name_l or k in cat_l for k in ["pottery", "ceramic", "kiln", "terracotta", "bhaktapur", "lokta", "paper", "dona", "bookbinding"]):
+        return "images/cat-wood.jpg"
     if "resin" in name_l or "elegoo" in name_l or "sla" in name_l:
         return "images/cat-resin.jpg"
     if "3d" in cat_l or "print" in cat_l or "prusa" in name_l:
         return "images/cat-3dprint.jpg"
-    if "wood" in cat_l or "saw" in name_l or "dewalt" in name_l or "sander" in name_l:
+    if any(k in name_l or k in cat_l for k in ["wood", "saw", "dewalt", "sander", "carving", "chisel", "cnc", "bamboo"]):
         return "images/cat-wood.jpg"
-    if "electronic" in cat_l or "solder" in name_l or "hakko" in name_l or "pcb" in name_l:
+    if any(k in name_l or k in cat_l for k in ["electronic", "solder", "hakko", "pcb", "oscilloscope", "laser", "agro", "spice", "pouch"]):
         return "images/cat-electronics.jpg"
     return "images/hero-forge.jpg"
 
@@ -159,11 +165,17 @@ def category_list(request):
         cat.total_items = len(cat_items)
         cat.available_items = sum(1 for e in cat_items if e.status == Equipment.Status.AVAILABLE)
         cat_l = cat.category_name.lower()
-        if "3d" in cat_l or "print" in cat_l:
-            cat.image_path = "images/cat-3dprint.jpg"
-        elif "wood" in cat_l:
+        if any(k in cat_l for k in ["textile", "handloom", "dhaka", "pashmina"]):
+            cat.image_path = "images/hero-forge.jpg"
+        elif any(k in cat_l for k in ["metal", "singing bowl"]):
+            cat.image_path = "images/cat-metal.jpg"
+        elif any(k in cat_l for k in ["pottery", "ceramic", "lokta", "paper"]):
             cat.image_path = "images/cat-wood.jpg"
-        elif "electronic" in cat_l:
+        elif "3d" in cat_l or "print" in cat_l:
+            cat.image_path = "images/cat-3dprint.jpg"
+        elif any(k in cat_l for k in ["wood", "cnc"]):
+            cat.image_path = "images/cat-wood.jpg"
+        elif any(k in cat_l for k in ["electronic", "laser", "agro"]):
             cat.image_path = "images/cat-electronics.jpg"
         else:
             cat.image_path = "images/hero-forge.jpg"
@@ -334,7 +346,7 @@ def booking_form(request):
         "form": form,
         "title": "New Booking",
         "back_url": "booking_list",
-        "hint": f"Tip: Late returns accrue ${LATE_FEE_PER_DAY}/day. Returns are finalized asynchronously in the background.",
+        "hint": f"Tip: Late returns accrue Rs. {LATE_FEE_PER_DAY}/day. Returns are finalized asynchronously in the background.",
     })
 
 

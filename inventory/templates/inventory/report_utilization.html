@@ -20,7 +20,7 @@
       <div class="label">Late Returns</div>
     </div>
     <div class="stat">
-      <div class="num">${{ total_late_fees }}</div>
+      <div class="num">Rs. {{ total_late_fees|floatformat:"0g" }}</div>
       <div class="label">Collected Late Fees</div>
     </div>
   </div>
@@ -40,7 +40,7 @@
           </div>
         </td>
         <td class="mono">{{ r.late_returns }}</td>
-        <td class="mono">${{ r.total_late_fees }}</td>
+        <td class="mono">Rs. {{ r.total_late_fees|floatformat:"0g" }}</td>
       </tr>
       {% endfor %}
     </table>

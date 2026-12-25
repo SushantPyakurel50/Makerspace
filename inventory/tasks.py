@@ -30,7 +30,7 @@ from decimal import Decimal
 from django.db import connections
 from django.utils import timezone
 
-LATE_FEE_PER_DAY = Decimal("2.50")
+LATE_FEE_PER_DAY = Decimal("250.00")
 
 
 def _process_return(booking_id):

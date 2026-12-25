@@ -14,7 +14,7 @@ from django.db import transaction
 from .models import Member, Category, Equipment, Booking, MaintenanceRecord
 from .tasks import process_equipment_return_async
 
-LATE_FEE_PER_DAY = Decimal("2.50")
+LATE_FEE_PER_DAY = Decimal("250.00")
 
 
 class BookingError(Exception):
